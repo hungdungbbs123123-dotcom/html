@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game X O</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    background: #f5f5f5;
+    padding: 16px;
+  }
+  h1 { font-size: 26px; font-weight: 500; margin-bottom: 1.2rem; }
+  .score-row { display: flex; gap: 12px; margin-bottom: 1rem; width: 100%; max-width: 360px; }
+  .score-card {
+    flex: 1;
+    background: white;
+    border: 1px solid #e0e0e0;
+    border-radius: 10px;
+    padding: 8px 0;
+    text-align: center;
+  }
+  .score-label { font-size: 12px; color: #888; }
+  .score-num { font-size: 22px; font-weight: 500; }
+  .x-color { color: #185FA5; }
+  .o-color { color: #993C1D; }
+  .draw-color { color: #888; }
+  .status { font-size: 17px; color: #555; margin-bottom: 1rem; }
+  .board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    width: 100%;
+    max-width: 360px;
+  }
+  .cell {
+    aspect-ratio: 1;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    font-size: clamp(28px, 10vw, 44px);
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: transparent;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    appearance: none;
+    -webkit-appearance: none;
+    padding: 0;
+  }
+  .cell:active { background: #f0f0f0; }
+  .cell.x { color: #185FA5; }
+  .cell.o { color: #993C1D; }
+  .cell.win { background: #dceeff; }
+  .btn-reset {
+    margin-top: 1.2rem;
+    padding: 12px 32px;
+    font-size: 16px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    background: white;
+    cursor: pointer;
+    width: 100%;
+    max-width: 360px;
+    touch-action: manipulation;
+    -webkit-appearance: none;
+  }
+  .btn-reset:active { background: #f0f0f0; }
+</style>
+</head>
+<body>
+
+<h1>Game X O</h1>
+
+<div class="score-row">
+  <div class="score-card"><div class="score-label x-color">X</div><div class="score-num x-color" id="sx">0</div></div>
+  <div class="score-card"><div class="score-label draw-color">Hòa</div><div class="score-num draw-color" id="sd">0</div></div>
+  <div class="score-card"><div class="score-label o-color">O</div><div class="score-num o-color" id="so">0</div></div>
+</div>
+
+<div class="status" id="status">Lượt của X</div>
+
+<div class="board">
+  <button class="cell" onclick="move(0)"></button>
+  <button class="cell" onclick="move(1)"></button>
+  <button class="cell" onclick="move(2)"></button>
+  <button class="cell" onclick="move(3)"></button>
+  <button class="cell" onclick="move(4)"></button>
+  <button class="cell" onclick="move(5)"></button>
+  <button class="cell" onclick="move(6)"></button>
+  <button class="cell" onclick="move(7)"></button>
+  <button class="cell" onclick="move(8)"></button>
+</div>
+
+<button class="btn-reset" onclick="reset()">Chơi lại</button>
+
+<script>
+  let board = Array(9).fill('');
+  let turn = 'X';
+  let over = false;
+  let score = { X: 0, O: 0, D: 0 };
+  const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+  function move(i) {
+    if (over || board[i]) return;
+    board[i] = turn;
+    const cells = document.querySelectorAll('.cell');
+    cells[i].textContent = turn;
+    cells[i].classList.add('taken', turn.toLowerCase());
+    const w = checkWin();
+    if (w) {
+      w.forEach(idx => cells[idx].classList.add('win'));
+      document.getElementById('status').textContent = turn + ' thắng! 🎉';
+      if (turn === 'X') score.X++; else score.O++;
+      updateScore();
+      over = true;
+    } else if (board.every(x => x)) {
+      document.getElementById('status').textContent = 'Hòa!';
+      score.D++;
+      updateScore();
+      over = true;
+    } else {
+      turn = turn === 'X' ? 'O' : 'X';
+      document.getElementById('status').textContent = 'Lượt của ' + turn;
+    }
+  }
+
+  function checkWin() {
+    for (const [a, b, c] of wins)
+      if (board[a] && board[a] === board[b] && board[b] === board[c]) return [a, b, c];
+    return null;
+  }
+
+  function updateScore() {
+    document.getElementById('sx').textContent = score.X;
+    document.getElementById('so').textContent = score.O;
+    document.getElementById('sd').textContent = score.D;
+  }
+
+  function reset() {
+    board = Array(9).fill('');
+    turn = 'X';
+    over = false;
+    document.querySelectorAll('.cell').forEach(c => { c.textContent = ''; c.className = 'cell'; });
+    document.getElementById('status').textContent = 'Lượt của X';
+  }
+</script>
+
+</body>
+</html>
